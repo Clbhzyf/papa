@@ -1,0 +1,281 @@
+document.addEventListener('DOMContentLoaded', function () {
+    const LAUNCH_REQUEST_EVENT = 'myarcadeplus:launch-request';
+    const GAME_RESET_EVENT = 'myarcadeplus:game-reset';
+
+    // Desktop elements
+    const desktopPlayButton = document.getElementById('myarcade-plus-play-button');
+    const desktopGameIframe = document.getElementById('playframe');
+    const desktopPlayScreen = document.querySelector('.myarcade-plus-play-screen');
+
+    // Mobile elements
+    const mobileOverlay = document.getElementById('myarcade-plus-mobile-overlay');
+    const mobileGameIframe = document.getElementById('playframe-mobile');
+
+    // Generic elements
+    const gameContainer = document.getElementById('myarcade_game');
+    const actionButtons = document.querySelectorAll('.myarcade-plus-action-btn');
+
+    let gameStarted = false;
+    let launchPending = false;
+
+    const isMobile = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+
+    // --- SHARED FUNCTIONS ---
+
+    function loadGame(iframe) {
+        if (!iframe) return;
+
+        const gameUrl = iframe.getAttribute('data-src');
+
+        if (gameUrl && iframe.getAttribute('src') !== gameUrl) {
+            iframe.src = gameUrl;
+        }
+    }
+
+    function hidePlayScreen() {
+        if (desktopPlayScreen) {
+            desktopPlayScreen.style.display = 'none';
+        }
+    }
+
+    function showMobileOverlay() {
+        if (!mobileOverlay) return;
+
+        mobileOverlay.classList.add('is-active');
+        document.body.style.overflow = 'hidden';
+        loadGame(mobileGameIframe);
+    }
+
+    function resetGameLaunchState() {
+        gameStarted = false;
+        launchPending = false;
+    }
+
+    function hideMobileOverlay() {
+        if (!mobileOverlay) return;
+
+        mobileOverlay.classList.remove('is-active');
+        document.body.style.overflow = '';
+
+        if (mobileGameIframe) {
+            mobileGameIframe.src = '';
+        }
+
+        window.dispatchEvent(new CustomEvent(GAME_RESET_EVENT));
+    }
+
+    function startGame() {
+        if (gameStarted) return;
+
+        gameStarted = true;
+        launchPending = false;
+
+        if (isMobile()) {
+            showMobileOverlay();
+            return;
+        }
+
+        hidePlayScreen();
+        loadGame(desktopGameIframe);
+    }
+
+    function requestGameLaunch() {
+        if (gameStarted || launchPending) return;
+
+        launchPending = true;
+
+        let claimed = false;
+        const launch = Object.freeze({
+            claim: function () {
+                if (claimed) return false;
+
+                claimed = true;
+                return true;
+            },
+            start: startGame
+        });
+
+        window.dispatchEvent(new CustomEvent(LAUNCH_REQUEST_EVENT, {
+            detail: launch
+        }));
+
+        if (!claimed) {
+            startGame();
+        }
+    }
+
+    // --- EVENT HANDLERS ---
+
+    window.addEventListener(GAME_RESET_EVENT, resetGameLaunchState);
+
+    // Keep a single direct listener on the Play button. External integrations
+    // listen for LAUNCH_REQUEST_EVENT instead of binding to the button.
+    if (desktopPlayButton) {
+        desktopPlayButton.addEventListener('click', function (event) {
+            event.preventDefault();
+            requestGameLaunch();
+        });
+    }
+
+    // Handle action buttons
+    actionButtons.forEach(button => {
+        button.addEventListener('click', function (event) {
+            const action = this.getAttribute('data-action');
+            const isInMobileOverlay = this.closest('#myarcade-plus-mobile-overlay');
+
+            if (action === 'rating-up' || action === 'rating-down') {
+                event.preventDefault();
+                submitRating(this);
+                return;
+            }
+
+            if (isMobile()) {
+                if (action === 'fullscreen') {
+                    requestGameLaunch();
+                } else if (action === 'minimize' || action === 'close') {
+                    if (isInMobileOverlay) {
+                        hideMobileOverlay();
+                    }
+                }
+            } else {
+                // Desktop behavior
+                if (action === 'fullscreen') {
+                    if (gameContainer) enterFullscreen(gameContainer);
+                } else if (action === 'minimize') {
+                    exitFullscreen();
+                }
+            }
+        });
+    });
+
+    function submitRating(button) {
+        if (!button || button.disabled || button.classList.contains('is-loading')) return;
+
+        const postId = button.getAttribute('data-rating-post-id');
+        const value = button.getAttribute('data-rating-value');
+        const nonce = button.getAttribute('data-rating-nonce');
+        const ajaxUrl = (window.myarcadePlusRating && window.myarcadePlusRating.ajaxUrl) || '/wp-admin/admin-ajax.php';
+
+        if (!postId || !value || !nonce) return;
+
+        const ratingButtons = document.querySelectorAll('.myarcade-plus-rating-btn[data-rating-post-id="' + postId + '"]');
+        ratingButtons.forEach(ratingButton => {
+            ratingButton.disabled = true;
+        });
+        button.classList.add('is-loading');
+
+        const body = new URLSearchParams();
+        body.append('action', 'myarcade_plus_rate_game');
+        body.append('post_id', postId);
+        body.append('value', value);
+        body.append('nonce', nonce);
+
+        fetch(ajaxUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            },
+            body: body.toString()
+        })
+            .then(response => response.json())
+            .then(payload => {
+                if (!payload || !payload.success) {
+                    throw new Error(
+                        payload && payload.data && payload.data.message
+                            ? payload.data.message
+                            : (window.myarcadePlusRating && window.myarcadePlusRating.failed) || 'Unable to save your vote.'
+                    );
+                }
+
+                const count = payload.data && typeof payload.data.upCountDisplay !== 'undefined'
+                    ? payload.data.upCountDisplay
+                    : null;
+
+                if (count !== null) {
+                    document.querySelectorAll('.myarcade-plus-rating-up-btn[data-rating-post-id="' + postId + '"] .myarcade-plus-rating-count')
+                        .forEach(countElement => {
+                            countElement.textContent = count;
+                        });
+                }
+
+                if (payload.data && payload.data.summary) {
+                    document.querySelectorAll('.game-rating-text')
+                        .forEach(summaryElement => {
+                            summaryElement.innerHTML = payload.data.summary;
+                        });
+                }
+
+                const selectedValue = payload.data && typeof payload.data.userValue !== 'undefined'
+                    ? String(payload.data.userValue)
+                    : value;
+
+                ratingButtons.forEach(ratingButton => {
+                    const isSelected = ratingButton.getAttribute('data-rating-value') === selectedValue;
+
+                    ratingButton.disabled = true;
+                    ratingButton.classList.add('is-rated');
+                    ratingButton.classList.toggle('is-selected', isSelected);
+                    ratingButton.classList.remove('is-loading', 'has-error');
+                });
+            })
+            .catch(() => {
+                ratingButtons.forEach(ratingButton => {
+                    ratingButton.disabled = false;
+                    ratingButton.classList.remove('is-loading');
+                });
+                button.classList.add('has-error');
+                setTimeout(() => button.classList.remove('has-error'), 1500);
+            });
+    }
+
+    // --- FULLSCREEN HELPERS ---
+
+    function enterFullscreen(element) {
+        if (element.requestFullscreen) {
+            element.requestFullscreen();
+        } else if (element.mozRequestFullScreen) {
+            element.mozRequestFullScreen();
+        } else if (element.webkitRequestFullscreen) {
+            element.webkitRequestFullscreen();
+        } else if (element.msRequestFullscreen) {
+            element.msRequestFullscreen();
+        }
+    }
+
+    function exitFullscreen() {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+            document.mozCancelFullScreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+    }
+
+    // Toggle button visibility based on fullscreen state (Desktop only really)
+    function toggleFullscreenButtons(isFullscreen) {
+        const desktopFullscreenBtn = document.querySelector('.myarcade_game_wrap [data-action="fullscreen"]');
+        const desktopMinimizeBtn = document.querySelector('.myarcade_game_wrap [data-action="minimize"]');
+
+        if (desktopFullscreenBtn && desktopMinimizeBtn) {
+            if (isFullscreen) {
+                desktopFullscreenBtn.classList.add('myarcade-plus-btn-hidden');
+                desktopMinimizeBtn.classList.remove('myarcade-plus-btn-hidden');
+            } else {
+                desktopFullscreenBtn.classList.remove('myarcade-plus-btn-hidden');
+                desktopMinimizeBtn.classList.add('myarcade-plus-btn-hidden');
+            }
+        }
+    }
+
+    // Listen for fullscreen changes
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+        document.addEventListener(evt, () => {
+            const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            toggleFullscreenButtons(isFullscreen);
+        });
+    });
+});
