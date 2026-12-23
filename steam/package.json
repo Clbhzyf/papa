@@ -1,0 +1,13 @@
+{
+  "name": "tost-iskelesi-build",
+  "private": true,
+  "version": "7.16.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "resedit": "3.1.1"
+  }
+}

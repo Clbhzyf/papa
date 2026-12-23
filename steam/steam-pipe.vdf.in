@@ -1,0 +1,21 @@
+"AppBuild"
+{
+    "AppID"       "__APP_ID__"
+    "Desc"        "Tost Iskelesi 7.16 Windows x64"
+    "Preview"     "__PREVIEW__"
+    "ContentRoot" "..\windows"
+    "BuildOutput" "..\build-cache"
+    "Depots"
+    {
+        "__DEPOT_ID__"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "*"
+                "DepotPath" "."
+                "recursive" "1"
+            }
+            "FileExclusion" "debug.log"
+        }
+    }
+}
