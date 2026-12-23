@@ -1,0 +1,86 @@
+{
+  "flow": "cz6HcScn3FHWbMVXjwAK",
+  "samples": [
+    {
+      "name": "pier",
+      "generation_id": "dtcgttCHkFZFPNlkkTio",
+      "created_at": "2026-12-18T14:56:52.434000+00:00",
+      "sha256": "CB1230DB8955D804D26E16A7E23F33A7C8B3EEFD179B4CF467DBBBF0BCDE3E44",
+      "model": "eleven_music_v2",
+      "duration": 32,
+      "prompt": "Original instrumental playful seaside café groove. 120 BPM, steady 4/4, sixteen full bars. Easy bouncy calypso jazz with a sparse syncopated round upright bass riff and little woody claves and soft br"
+    },
+    {
+      "name": "grill",
+      "generation_id": "GOEmJtASPSl4y2yna7k0",
+      "created_at": "2026-12-18T14:56:52.592000+00:00",
+      "sha256": "B5600A89605C1A37D5258D70E97715F45DA427066EDC7552A86F021745F939E6",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 4,
+      "prompt": "Continuous gentle sizzle of a buttered sandwich on a hot steel griddle, close delicate dry crackle, lively tiny crisp pops and a soft steady airy hiss, even and natural throughout. Clean isolated kitc"
+    },
+    {
+      "name": "fryer",
+      "generation_id": "KdHpEX1jHgdzC76KcBzP",
+      "created_at": "2026-12-18T14:56:52.438000+00:00",
+      "sha256": "E8C083FCB0E5CDA73AC904C89BB1B0A6C4B6A7B923CD1AF861FDA259B913A1B9",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 4,
+      "prompt": "Constant medium bubbling of hot deep fryer oil with a basket of potatoes immersed, rounded liquid blups and playful irregular burbles over soft high fizz. Close dry studio recording, bright detailed g"
+    },
+    {
+      "name": "rattle",
+      "generation_id": "DJU9fPUL9Qlilog1ATx7",
+      "created_at": "2026-12-18T14:56:52.422000+00:00",
+      "sha256": "09351B46D008D679AD1AB38124B280AD7093C04B32C4AE419739C851D469DAEC",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 0.88,
+      "prompt": "One small metal fryer basket being lifted, quick wire rattle with a single bright clank against the steel rim and a few soft drips. Dry close up, isolated, short playful kitchen foley, instant onset."
+    },
+    {
+      "name": "clink",
+      "generation_id": "mdF4x9rlOW33gS1UggaW",
+      "created_at": "2026-12-18T14:56:52.548000+00:00",
+      "sha256": "2396B850B2F85F801749DDE1ACD2541EECB0B8F7BF8487D239FFA83CE4E7146E",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 0.88,
+      "prompt": "One small metal fryer basket being lifted, quick wire rattle with a single bright clank against the steel rim and a few soft drips. Dry close up, isolated, short playful kitchen foley, instant onset."
+    },
+    {
+      "name": "drop",
+      "generation_id": "K2f8ni2ipIfsES7CBtrT",
+      "created_at": "2026-12-18T14:56:52.584000+00:00",
+      "sha256": "44940C6D39E27B69947E58C54025A0FC2A84B9154F4EE76C7738E275DAE0A2F2",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 0.64,
+      "prompt": "A single quick plump soft crunchy sandwich landing on a wooden chopping board. One bouncy hollow tok and tiny crust crackle. Warm, close, dry, isolated playful cartoon game foley, instant onset."
+    },
+    {
+      "name": "crunch",
+      "generation_id": "7o8R3LIwFyANeRj9Aqt0",
+      "created_at": "2026-12-18T14:56:52.479000+00:00",
+      "sha256": "E95779D176E3C7636B460A639B8964FAE0A325A98AD8B855D619520D8A55EC76",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 0.64,
+      "prompt": "A single quick plump soft crunchy sandwich landing on a wooden chopping board. One bouncy hollow tok and tiny crust crackle. Warm, close, dry, isolated playful cartoon game foley, instant onset."
+    },
+    {
+      "name": "crumbs",
+      "generation_id": "5CaU4GZXXHURVfNX16B5",
+      "created_at": "2026-12-18T14:56:52.626000+00:00",
+      "sha256": "22A82981212A4A1E3B9D9B86C1487C7B276032835E1CA2A4AD88D9DCF4E56FBE",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 0.64,
+      "prompt": "A single quick plump soft crunchy sandwich landing on a wooden chopping board. One bouncy hollow tok and tiny crust crackle. Warm, close, dry, isolated playful cartoon game foley, instant onset."
+    },
+    {
+      "name": "coins",
+      "generation_id": "ySyqFlFzDXJxTAT0SAdn",
+      "created_at": "2026-12-18T14:56:52.609000+00:00",
+      "sha256": "79D8619034BBC418EFE09FCCF53B07DD14AB59672AA9579891256D46F5FF0C8A",
+      "model": "eleven_text_to_sound_v2",
+      "duration": 1.32,
+      "prompt": "A scattering of tiny gold coins tumbling into a glass tip jar, bright rapid clinks with a brief sparkling glass resonance, happy short game reward foley. No music, no voice."
+    }
+  ]
+}
